@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Продвинутый Конструктор Сайтов</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #fca311;
+            --info: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --background: #f0f2f5;
+            --sidebar-width: 280px;
+            --topbar-height: 60px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--dark);
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-tabs {
+            display: flex;
+            border-bottom: 1px solid #eee;
+        }
+
+        .sidebar-tab {
+            padding: 15px;
+            flex: 1;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .sidebar-tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .tab-content {
+            padding: 15px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .elements-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .element-item {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: grab;
+            transition: all 0.3s;
+            border: 1px solid #ddd;
+        }
+
+        .element-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .element-item i {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .topbar {
+            height: var(--topbar-height);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .device-options {
+            display: flex;
+            gap: 10px;
+        }
+
+        .device-option {
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            background: var(--light);
+            transition: all 0.3s;
+        }
+
+        .device-option.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        /* Preview Area */
+        .preview-container {
+            flex: 1;
+            padding: 20px;
+            overflow: auto;
+            display: flex;
+            justify-content: center;
+            background: #e9ecef;
+        }
+
+        .preview-frame {
+            background: white;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s;
+            width: 100%;
+            height: 100%;
+        }
+
+        .desktop-view {
+            width: 100%;
+            height: 100%;
+        }
+
+        .tablet-view {
+            width: 768px;
+            height: 100%;
+        }
+
+        .mobile-view {
+            width: 375px;
+            height: 100%;
+        }
+
+        .preview-content {
+            padding: 20px;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        /* Properties Panel */
+        .properties-panel {
+            width: 300px;
+            background: white;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .property-group {
+            margin-bottom: 20px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .property-header {
+            background: var(--light);
+            padding: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .property-content {
+            padding: 15px;
+            display: none;
+        }
+
+        .property-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .color-picker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .color-preview {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        /* Element Styles */
+        .editable {
+            min-height: 40px;
+            padding: 10px;
+            border: 1px dashed transparent;
+            margin: 5px 0;
+            position: relative;
+        }
+
+        .editable:hover {
+            border-color: #ccc;
+        }
+
+        .editable.selected {
+            border: 2px solid var(--primary);
+        }
+
+        .element-actions {
+            position: absolute;
+            top: -15px;
+            right: 5px;
+            background: var(--primary);
+            border-radius: 5px;
+            display: none;
+            z-index: 100;
+        }
+
+        .editable:hover .element-actions {
+            display: flex;
+        }
+
+        .element-action {
+            padding: 5px;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .elements-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Dark Mode */
+        .dark-mode {
+            --background: #121212;
+            --dark: #f8f9fa;
+            --light: #2d2d2d;
+        }
+
+        /* Animation for elements */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .element-item {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #b8b8b8;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a0a0a0;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        /* Image upload */
+        .image-upload {
+            border: 2px dashed #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .image-upload:hover {
+            border-color: var(--primary);
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar with elements -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>Конструктор Сайтов</h2>
+            <i class="fas fa-palette"></i>
+        </div>
+        
+        <div class="sidebar-tabs">
+            <div class="sidebar-tab active" data-tab="elements">Элементы</div>
+            <div class="sidebar-tab" data-tab="blocks">Блоки</div>
+            <div class="sidebar-tab" data-tab="templates">Шаблоны</div>
+        </div>
+        
+        <div class="tab-content">
+            <div class="tab-pane active" id="elements-tab">
+                <h3>Базовые элементы</h3>
+                <div class="elements-grid">
+                    <div class="element-item" data-type="heading">
+                        <i class="fas fa-heading"></i>
+                        <p>Заголовок</p>
+                    </div>
+                    <div class="element-item" data-type="text">
+                        <i class="fas fa-paragraph"></i>
+                        <p>Текст</p>
+                    </div>
+                    <div class="element-item" data-type="image">
+                        <i class="fas fa-image"></i>
+                        <p>Изображение</p>
+                    </div>
+                    <div class="element-item" data-type="button">
+                        <i class="fas fa-square"></i>
+                        <p>Кнопка</p>
+                    </div>
+                    <div class="element-item" data-type="divider">
+                        <i class="fas fa-grip-lines"></i>
+                        <p>Разделитель</p>
+                    </div>
+                    <div class="element-item" data-type="video">
+                        <i class="fas fa-video"></i>
+                        <p>Видео</p>
+                    </div>
+                    <div class="element-item" data-type="icon">
+                        <i class="fas fa-icons"></i>
+                        <p>Иконка</p>
+                    </div>
+                    <div class="element-item" data-type="form">
+                        <i class="fas fa-window-restore"></i>
+                        <p>Форма</p>
+                    </div>
+                </div>
+                
+                <h3>Структурные элементы</h3>
+                <div class="elements-grid">
+                    <div class="element-item" data-type="container">
+                        <i class="fas fa-container-storage"></i>
+                        <p>Контейнер</p>
+                    </div>
+                    <div class="element-item" data-type="row">
+                        <i class="fas fa-border-none"></i>
+                        <p>Строка</p>
+                    </div>
+                    <div class="element-item" data-type="column">
+                        <i class="fas fa-columns"></i>
+                        <p>Колонка</p>
+                    </div>
+                    <div class="element-item" data-type="section">
+                        <i class="fas fa-square-full"></i>
+                        <p>Секция</p>
+                    </div>
+                </div>
+                
+                <h3>Специальные элементы</h3>
+                <div class="elements-grid">
+                    <div class="element-item" data-type="navbar">
+                        <i class="fas fa-bars"></i>
+                        <p>Навигация</p>
+                    </div>
+                    <div class="element-item" data-type="slider">
+                        <i class="fas fa-sliders-h"></i>
+                        <p>Слайдер</p>
+                    </div>
+                    <div class="element-item" data-type="card">
+                        <i class="fas fa-id-card"></i>
+                        <p>Карточка</p>
+                    </div>
+                    <div class="element-item" data-type="accordion">
+                        <i class="fas fa-bars"></i>
+                        <p>Аккордеон</p>
+                    </div>
+                    <div class="element-item" data-type="tabs">
+                        <i class="fas fa-folder"></i>
+                        <p>Вкладки</p>
+                    </div>
+                    <div class="element-item" data-type="map">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <p>Карта</p>
+                    </div>
+                    <div class="element-item" data-type="social">
+                        <i class="fas fa-share-alt"></i>
+                        <p>Соц. кнопки</p>
+                    </div>
+                    <div class="element-item" data-type="gallery">
+                        <i class="fas fa-th"></i>
+                        <p>Галерея</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-pane" id="blocks-tab">
+                <h3>Готовые блоки</h3>
+                <div class="elements-grid">
+                    <div class="element-item" data-type="hero">
+                        <i class="fas fa-star"></i>
+                        <p>Hero блок</p>
+                    </div>
+                    <div class="element-item" data-type="features">
+                        <i class="fas fa-th-large"></i>
+                        <p>Функции</p>
+                    </div>
+                    <div class="element-item" data-type="pricing">
+                        <i class="fas fa-dollar-sign"></i>
+                        <p>Цены</p>
+                    </div>
+                    <div class="element-item" data-type="testimonials">
+                        <i class="fas fa-comment"></i>
+                        <p>Отзывы</p>
+                    </div>
+                    <div class="element-item" data-type="team">
+                        <i class="fas fa-users"></i>
+                        <p>Команда</p>
+                    </div>
+                    <div class="element-item" data-type="contact">
+                        <i class="fas fa-envelope"></i>
+                        <p>Контакты</p>
+                    </div>
+                    <div class="element-item" data-type="footer">
+                        <i class="fas fa-window-restore"></i>
+                        <p>Футер</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-pane" id="templates-tab">
+                <h3>Готовые шаблоны</h3>
+                <div class="elements-grid">
+                    <div class="element-item" data-type="business">
+                        <i class="fas fa-briefcase"></i>
+                        <p>Бизнес</p>
+                    </div>
+                    <div class="element-item" data-type="portfolio">
+                        <i class="fas fa-briefcase"></i>
+                        <p>Портфолио</p>
+                    </div>
+                    <div class="element-item" data-type="blog">
+                        <i class="fas fa-blog"></i>
+                        <p>Блог</p>
+                    </div>
+                    <div class="element-item" data-type="ecommerce">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Магазин</p>
+                    </div>
+                    <div class="element-item" data-type="restaurant">
+                        <i class="fas fa-utensils"></i>
+                        <p>Ресторан</p>
+                    </div>
+                    <div class="element-item" data-type="event">
+                        <i class="fas fa-calendar-alt"></i>
+                        <p>События</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="topbar">
+            <div class="device-options">
+                <div class="device-option active" data-device="desktop">
+                    <i class="fas fa-desktop"></i>
+                    <span>ПК</span>
+                </div>
+                <div class="device-option" data-device="tablet">
+                    <i class="fas fa-tablet-alt"></i>
+                    <span>Планшет</span>
+                </div>
+                <div class="device-option" data-device="mobile">
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>Телефон</span>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="undo-btn">
+                    <i class="fas fa-undo"></i>
+                    <span>Отменить</span>
+                </button>
+                <button class="btn btn-primary" id="redo-btn">
+                    <i class="fas fa-redo"></i>
+                    <span>Повторить</span>
+                </button>
+                <button class="btn btn-success" id="save-btn">
+                    <i class="fas fa-save"></i>
+                    <span>Сохранить</span>
+                </button>
+                <button class="btn btn-primary" id="preview-btn">
+                    <i class="fas fa-eye"></i>
+                    <span>Превью</span>
+                </button>
+                <button class="btn btn-danger" id="export-btn">
+                    <i class="fas fa-download"></i>
+                    <span>Скачать код</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="preview-container">
+            <div class="preview-frame desktop-view">
+                <div class="preview-content" id="preview-area">
+                    <div class="editable" data-type="container">
+                        <div class="element-actions">
+                            <div class="element-action"><i class="fas fa-copy"></i></div>
+                            <div class="element-action"><i class="fas fa-trash"></i></div>
+                            <div class="element-action"><i class="fas fa-arrow-up"></i></div>
+                            <div class="element-action"><i class="fas fa-arrow-down"></i></div>
+                        </div>
+                        <h1>Добро пожаловать в конструктор сайтов</h1>
+                        <p>Перетащите элементы из левой панели чтобы начать создание сайта</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Properties Panel -->
+    <div class="properties-panel">
+        <h3>Свойства элемента</h3>
+        <p class="help-text">Выберите элемент для редактирования</p>
+        
+        <div class="property-group">
+            <div class="property-header">
+                <span>Содержимое</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="property-content">
+                <div class="form-group">
+                    <label>Текст</label>
+                    <textarea class="form-control" rows="3" placeholder="Введите текст"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Изображение</label>
+                    <div class="image-upload" id="image-upload">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Нажмите для загрузки изображения</p>
+                        <img class="image-preview" id="image-preview">
+                    </div>
+                    <input type="file" id="image-input" accept="image/*" style="display: none;">
+                </div>
+                <div class="form-group">
+                    <label>Ссылка</label>
+                    <input type="text" class="form-control" placeholder="https://example.com">
+                </div>
+            </div>
+        </div>
+        
+        <div class="property-group">
+            <div class="property-header">
+                <span>Стиль</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="property-content">
+                <div class="form-group">
+                    <label>Цвет фона</label>
+                    <div class="color-picker">
+                        <input type="color" class="form-control" value="#4361ee">
+                        <div class="color-preview" style="background: #4361ee;"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Цвет текста</label>
+                    <div class="color-picker">
+                        <input type="color" class="form-control" value="#212529">
+                        <div class="color-preview" style="background: #212529;"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Размер шрифта</label>
+                    <input type="range" class="form-control" min="10" max="50" value="16">
+                </div>
+                <div class="form-group">
+                    <label>Отступы</label>
+                    <input type="text" class="form-control" placeholder="10px 5px 10px 5px">
+                </div>
+                <div class="form-group">
+                    <label>Граница</label>
+                    <input type="text" class="form-control" placeholder="1px solid #ddd">
+                </div>
+                <div class="form-group">
+                    <label>Тень</label>
+                    <input type="text" class="form-control" placeholder="0 2px 10px rgba(0,0,0,0.1)">
+                </div>
+            </div>
+        </div>
+        
+        <div class="property-group">
+            <div class="property-header">
+                <span>Расположение</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="property-content">
+                <div class="form-group">
+                    <label>Выравнивание</label>
+                    <select class="form-control">
+                        <option>По левому краю</option>
+                        <option>По центру</option>
+                        <option>По правому краю</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Позиция</label>
+                    <select class="form-control">
+                        <option>Статическая</option>
+                        <option>Относительная</option>
+                        <option>Абсолютная</option>
+                        <option>Фиксированная</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Flexbox</label>
+                    <select class="form-control">
+                        <option>Не использовать</option>
+                        <option>Горизонтальное</option>
+                        <option>Вертикальное</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="property-group">
+            <div class="property-header">
+                <span>Анимация</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="property-content">
+                <div class="form-group">
+                    <label>Тип анимации</label>
+                    <select class="form-control">
+                        <option>Без анимации</option>
+                        <option>Появление</option>
+                        <option>Увеличение</option>
+                        <option>Сдвиг</option>
+                        <option>Плавное появление</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Длительность</label>
+                    <input type="range" class="form-control" min="0" max="5" step="0.1" value="0.5">
+                </div>
+                <div class="form-group">
+                    <label>Задержка</label>
+                    <input type="range" class="form-control" min="0" max="5" step="0.1" value="0">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for image selection -->
+    <div id="image-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Выбор изображения</h2>
+            <div class="form-group">
+                <label>Загрузить с компьютера</label>
+                <input type="file" id="image-file-input" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label>Или введите URL изображения</label>
+                <input type="text" id="image-url-input" placeholder="https://example.com/image.jpg">
+            </div>
+            <div class="form-group">
+                <label>Предпросмотр</label>
+                <img id="modal-image-preview" style="max-width: 100%; max-height: 200px; display: none; margin-top: 10px;">
+            </div>
+            <button class="btn btn-primary" id="apply-image">Применить</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab switching functionality
+            const tabs = document.querySelectorAll('.sidebar-tab');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    // Show corresponding tab pane
+                    tabPanes.forEach(pane => pane.style.display = 'none');
+                    document.getElementById(`${tabId}-tab`).style.display = 'block';
+                });
+            });
+            
+            // Device view switching
+            const deviceOptions = document.querySelectorAll('.device-option');
+            const previewFrame = document.querySelector('.preview-frame');
+            
+            deviceOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    const device = option.getAttribute('data-device');
+                    
+                    // Update active device option
+                    deviceOptions.forEach(o => o.classList.remove('active'));
+                    option.classList.add('active');
+                    
+                    // Change preview frame class
+                    previewFrame.className = 'preview-frame';
+                    previewFrame.classList.add(`${device}-view`);
+                });
+            });
+            
+            // Property panel accordion
+            const propertyHeaders = document.querySelectorAll('.property-header');
+            
+            propertyHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const content = header.nextElementSibling;
+                    const isActive = content.classList.contains('active');
+                    
+                    // Close all property contents
+                    document.querySelectorAll('.property-content').forEach(c => {
+                        c.classList.remove('active');
+                    });
+                    
+                    // Open clicked one if it was closed
+                    if (!isActive) {
+                        content.classList.add('active');
+                    }
+                });
+            });
+            
+            // Element dragging functionality
+            const elementItems = document.querySelectorAll('.element-item');
+            const previewArea = document.getElementById('preview-area');
+            
+            elementItems.forEach(element => {
+                element.addEventListener('dragstart', function(e) {
+                    e.dataTransfer.setData('text/plain', element.getAttribute('data-type'));
+                });
+            });
+            
+            previewArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+            });
+            
+            previewArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                const type = e.dataTransfer.getData('text/plain');
+                addElement(type, e.clientX, e.clientY);
+            });
+            
+            // Add new element to preview area
+            function addElement(type, x, y) {
+                const element = document.createElement('div');
+                element.className = 'editable';
+                element.setAttribute('data-type', type);
+                
+                // Position the element
+                const rect = previewArea.getBoundingClientRect();
+                element.style.position = 'absolute';
+                element.style.left = (x - rect.left - 50) + 'px';
+                element.style.top = (y - rect.top - 20) + 'px';
+                
+                // Add element actions
+                const actions = document.createElement('div');
+                actions.className = 'element-actions';
+                actions.innerHTML = `
+                    <div class="element-action" onclick="duplicateElement(this.parentNode.parentNode)"><i class="fas fa-copy"></i></div>
+                    <div class="element-action" onclick="deleteElement(this.parentNode.parentNode)"><i class="fas fa-trash"></i></div>
+                    <div class="element-action" onclick="moveElementUp(this.parentNode.parentNode)"><i class="fas fa-arrow-up"></i></div>
+                    <div class="element-action" onclick="moveElementDown(this.parentNode.parentNode)"><i class="fas fa-arrow-down"></i></div>
+                `;
+                
+                // Add content based on element type
+                switch(type) {
+                    case 'heading':
+                        element.innerHTML = '<h2 contenteditable="true">Новый заголовок</h2>';
+                        break;
+                    case 'text':
+                        element.innerHTML = '<p contenteditable="true">Новый текстовый блок. Нажмите чтобы редактировать.</p>';
+                        break;
+                    case 'button':
+                        element.innerHTML = '<button style="padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 5px;" contenteditable="true">Новая кнопка</button>';
+                        break;
+                    case 'image':
+                        element.innerHTML = '<img src="https://via.placeholder.com/300x150" style="max-width: 100%; height: auto; cursor: pointer;" onclick="openImageModal(this)">';
+                        break;
+                    case 'container':
+                        element.innerHTML = '<div style="padding: 20px; border: 1px dashed #ccc; min-height: 100px;"><p>Контейнер для элементов</p></div>';
+                        break;
+                    default:
+                        element.innerHTML = `<p>Элемент ${type}</p>`;
+                }
+                
+                element.appendChild(actions);
+                previewArea.appendChild(element);
+                
+                // Make element selectable
+                element.addEventListener('click', function(e) {
+                    if (e.target.tagName !== 'I' && !e.target.classList.contains('element-action')) {
+                        document.querySelectorAll('.editable').forEach(el => {
+                            el.classList.remove('selected');
+                        });
+                        element.classList.add('selected');
+                        updatePropertiesPanel(element);
+                    }
+                });
+            }
+            
+            // Update properties panel based on selected element
+            function updatePropertiesPanel(element) {
+                // In a real implementation, this would update the property inputs
+                // based on the selected element's current properties
+                console.log('Selected element:', element);
+            }
+            
+            // Image upload functionality
+            const imageUpload = document.getElementById('image-upload');
+            const imageInput = document.getElementById('image-input');
+            const imagePreview = document.getElementById('image-preview');
+            
+            imageUpload.addEventListener('click', () => {
+                imageInput.click();
+            });
+            
+            imageInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        imagePreview.src = e.target.result;
+                        imagePreview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Export code functionality
+            document.getElementById('export-btn').addEventListener('click', function() {
+                const htmlContent = generateHTML();
+                
+                const blob = new Blob([htmlContent], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'my-website.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+            
+            // Generate complete HTML code
+            function generateHTML() {
+                return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой сайт</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #f8f9fa;
+            color: #212529;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+        }
+        
+        /* Custom styles for your elements */
+        .custom-button {
+            padding: 10px 20px;
+            background: #4361ee;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .custom-button:hover {
+            background: #3a0ca3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        ${previewArea.innerHTML}
+    </div>
+    
+    <script>
+        // Your custom JavaScript here
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add any interactive functionality you need
+        });
+    <\/script>
+</body>
+</html>`;
+            }
+            
+            // Initialize the first tab and property panel as active
+            document.querySelectorAll('.property-content')[0].classList.add('active');
+            
+            // Image modal functionality
+            const modal = document.getElementById('image-modal');
+            const closeBtn = document.querySelector('.close');
+            const applyImageBtn = document.getElementById('apply-image');
+            const imageFileInput = document.getElementById('image-file-input');
+            const imageUrlInput = document.getElementById('image-url-input');
+            const modalImagePreview = document.getElementById('modal-image-preview');
+            let currentImageElement = null;
+            
+            // Open modal when clicking on an image
+            window.openImageModal = function(imgElement) {
+                modal.style.display = 'block';
+                currentImageElement = imgElement;
+                
+                // Preload current image
+                if (imgElement.src) {
+                    modalImagePreview.src = imgElement.src;
+                    modalImagePreview.style.display = 'block';
+                }
+            };
+            
+            // Close modal
+            closeBtn.addEventListener('click', () => {
+                modal.style.display = 'none';
+            });
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            // Handle file input change
+            imageFileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        modalImagePreview.src = e.target.result;
+                        modalImagePreview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Handle URL input change
+            imageUrlInput.addEventListener('input', (e) => {
+                if (e.target.value) {
+                    modalImagePreview.src = e.target.value;
+                    modalImagePreview.style.display = 'block';
+                }
+            });
+            
+            // Apply image changes
+            applyImageBtn.addEventListener('click', () => {
+                if (currentImageElement && modalImagePreview.src) {
+                    currentImageElement.src = modalImagePreview.src;
+                }
+                modal.style.display = 'none';
+            });
+            
+            // Clear all elements
+            document.getElementById('clear-btn').addEventListener('click', function() {
+                if (confirm('Вы уверены, что хотите очистить всю страницу?')) {
+                    previewArea.innerHTML = '';
+                    
+                    // Add default content
+                    const defaultContent = document.createElement('div');
+                    defaultContent.className = 'editable';
+                    defaultContent.setAttribute('data-type', 'container');
+                    defaultContent.innerHTML = `
+                        <div class="element-actions">
+                            <div class="element-action"><i class="fas fa-copy"></i></div>
+                            <div class="element-action"><i class="fas fa-trash"></i></div>
+                            <div class="element-action"><i class="fas fa-arrow-up"></i></div>
+                            <div class="element-action"><i class="fas fa-arrow-down"></i></div>
+                        </div>
+                        <h1>Добро пожаловать в конструктор сайтов</h1>
+                        <p>Перетащите элементы из левой панели чтобы начать создание сайта</p>
+                    `;
+                    
+                    previewArea.appendChild(defaultContent);
+                }
+            });
+        });
+        
+        // Global functions for element actions
+        function deleteElement(element) {
+            if (confirm('Удалить этот элемент?')) {
+                element.remove();
+            }
+        }
+        
+        function duplicateElement(element) {
+            const clone = element.cloneNode(true);
+            const rect = element.getBoundingClientRect();
+            
+            // Position the clone slightly offset from original
+            clone.style.position = 'absolute';
+            clone.style.left = (parseInt(element.style.left) + 20) + 'px';
+            clone.style.top = (parseInt(element.style.top) + 20) + 'px';
+            
+            // Add event listeners to the clone
+            clone.addEventListener('click', function(e) {
+                if (e.target.tagName !== 'I' && !e.target.classList.contains('element-action')) {
+                    document.querySelectorAll('.editable').forEach(el => {
+                        el.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                }
+            });
+            
+            // Update the actions to work with the new element
+            const actions = clone.querySelector('.element-actions');
+            actions.innerHTML = `
+                <div class="element-action" onclick="duplicateElement(this.parentNode.parentNode)"><i class="fas fa-copy"></i></div>
+                <div class="element-action" onclick="deleteElement(this.parentNode.parentNode)"><i class="fas fa-trash"></i></div>
+                <div class="element-action" onclick="moveElementUp(this.parentNode.parentNode)"><i class="fas fa-arrow-up"></i></div>
+                <div class="element-action" onclick="moveElementDown(this.parentNode.parentNode)"><i class="fas fa-arrow-down"></i></div>
+            `;
+            
+            document.getElementById('preview-area').appendChild(clone);
+        }
+        
+        function moveElementUp(element) {
+            const prev = element.previousElementSibling;
+            if (prev) {
+                element.parentNode.insertBefore(element, prev);
+            }
+        }
+        
+        function moveElementDown(element) {
+            const next = element.nextElementSibling;
+            if (next) {
+                element.parentNode.insertBefore(next, element);
+            }
+        }
+    </script>
+</body>
+</html>
